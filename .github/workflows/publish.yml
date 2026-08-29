@@ -1,0 +1,73 @@
+name: Build and publish Mem0 images
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - Dockerfile.api
+      - Dockerfile.dashboard
+      - scripts/api-entrypoint.sh
+      - .github/workflows/publish.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  MEM0_VERSION: 2.0.19
+  MEM0_REVISION: 19cb89aff472325c707f64b2f34ae6afdbf7faf7
+  MEM0_REVISION_SHORT: 19cb89a
+
+jobs:
+  publish:
+    name: Publish ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: API
+            dockerfile: Dockerfile.api
+            image: ghcr.io/kongken/mem0-api
+          - name: Dashboard
+            dockerfile: Dockerfile.dashboard
+            image: ghcr.io/kongken/mem0-dashboard
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-qemu-action@v3
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push ${{ matrix.name }}
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ matrix.dockerfile }}
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: |
+            ${{ matrix.image }}:${{ env.MEM0_VERSION }}-${{ env.MEM0_REVISION_SHORT }}
+            ${{ matrix.image }}:${{ env.MEM0_REVISION_SHORT }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ env.MEM0_REVISION }}
+            org.opencontainers.image.version=${{ env.MEM0_VERSION }}-${{ env.MEM0_REVISION_SHORT }}
+            org.opencontainers.image.licenses=Apache-2.0
+          cache-from: type=gha,scope=${{ matrix.image }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.image }}
+          provenance: mode=max
+          sbom: true
