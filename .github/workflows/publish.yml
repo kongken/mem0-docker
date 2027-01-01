@@ -20,9 +20,12 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  MEM0_VERSION: 2.2.1
-  MEM0_REVISION: 01e71093f862b7a76d83384433f7be3a955da06e
-  MEM0_REVISION_SHORT: 01e7109
+  # Quote these: YAML 1.2 (used by GitHub Actions) parses an unquoted `01e7109`
+  # as an exponent-notation float, i.e. 1e7109 -> Infinity, which silently
+  # produced `:Infinity` image tags and a `2.2.1-Infinity` version label.
+  MEM0_VERSION: "2.2.1"
+  MEM0_REVISION: "01e71093f862b7a76d83384433f7be3a955da06e"
+  MEM0_REVISION_SHORT: "01e7109"
 
 jobs:
   publish:
