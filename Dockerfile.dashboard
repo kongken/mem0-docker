@@ -1,7 +1,7 @@
-FROM node:20-alpine AS source
+FROM node:22-alpine AS source
 
-ARG MEM0_COMMIT=19cb89aff472325c707f64b2f34ae6afdbf7faf7
-ARG MEM0_SOURCE_SHA256=2114561af9fca851089d0461f22bc023b26ea25ab24ee5515a632277f16b090b
+ARG MEM0_COMMIT=01e71093f862b7a76d83384433f7be3a955da06e
+ARG MEM0_SOURCE_SHA256=869bed11256cf306bb0c4b66d06aa48aa11806fec06f58e3db85094804bfd68f
 
 RUN apk add --no-cache ca-certificates curl \
     && mkdir -p /src \
@@ -12,7 +12,7 @@ RUN apk add --no-cache ca-certificates curl \
     && tar -xzf /tmp/mem0.tar.gz --strip-components=1 -C /src \
     && rm /tmp/mem0.tar.gz
 
-FROM node:20-alpine AS base
+FROM node:22-alpine AS base
 RUN apk add --no-cache libc6-compat
 WORKDIR /app
 
